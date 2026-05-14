@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Art Tunisien - Espace Artisan</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #C1272D;
+            --secondary-color: #E6B87E;
+            --accent-color: #005F8A;
+            --dark-color: #1A1A1A;
+            --light-color: #F8F5F0;
+            --earth-color: #A67C52;
+            --gradient: linear-gradient(135deg, #C1272D, #E6B87E);
+            --shadow: 0 10px 30px rgba(193, 39, 45, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--light-color);
+            overflow-x: hidden;
+        }
+
+        /* Structure artisan */
+        .artisan-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .artisan-sidebar {
+            width: 280px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+
+        .sidebar-header .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+        }
+
+        .sidebar-header .logo span {
+            color: var(--primary-color);
+        }
+
+        .sidebar-header p {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.6);
+            margin-top: 5px;
+        }
+
+        .artisan-info {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .artisan-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .artisan-info h3 {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+
+        .artisan-info p {
+            font-size: 0.8rem;
+            color: var(--secondary-color);
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            list-style: none;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 25px;
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            transition: all 0.3s;
+            gap: 12px;
+            font-weight: 500;
+        }
+
+        .nav-link i {
+            width: 24px;
+            font-size: 1.2rem;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Main content */
+        .artisan-main {
+            flex: 1;
+            margin-left: 280px;
+            transition: all 0.3s ease;
+        }
+
+        /* Top bar */
+        .artisan-topbar {
+            background: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 99;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--dark-color);
+        }
+
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        /* Stats cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            padding: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--primary-color);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-info h3 { font-size: 1.8rem; margin-bottom: 5px; }
+        .stat-info p { color: #666; font-size: 0.9rem; }
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(193,39,45,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        /* Sections */
+        .artisan-section {
+            padding: 0 30px 30px 30px;
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .section-header h2 {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+        .btn-primary, .btn-secondary {
+            display: inline-block;
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: var(--transition);
+            cursor: pointer;
+            border: none;
+            font-size: 0.9rem;
+        }
+        .btn-primary {
+            background: var(--gradient);
+            color: white;
+        }
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+        .btn-primary:hover, .btn-secondary:hover { transform: translateY(-3px); }
+
+        /* Tables */
+        .data-table {
+            background: white;
+            border-radius: 15px;
+            overflow-x: auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        .data-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .data-table th, .data-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        .data-table th {
+            background: #f9f9f9;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        .data-table tr:hover { background: #fef5f5; }
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-shipped { background: #d1ecf1; color: #0c5460; }
+        .status-delivered { background: #d4edda; color: #155724; }
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 5px;
+            border-radius: 5px;
+            transition: all 0.3s;
+            margin: 0 3px;
+        }
+        .action-btn.edit { color: var(--accent-color); }
+        .action-btn.delete { color: #dc3545; }
+        .action-btn:hover { transform: scale(1.1); }
+
+        /* Formulaire dépôt œuvre */
+        .form-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            transition: var(--transition);
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+        .image-preview {
+            margin-top: 10px;
+            max-width: 200px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .image-preview img { width: 100%; display: none; }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .artisan-sidebar { transform: translateX(-100%); }
+            .artisan-sidebar.active { transform: translateX(0); }
+            .artisan-main { margin-left: 0; }
+            .menu-toggle { display: block; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 576px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .artisan-section { padding: 0 15px 15px 15px; }
+        }
+    </style>
+</head>
+<body>
+<div class="artisan-wrapper">
+    <!-- Sidebar -->
+    <aside class="artisan-sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="artisan-dashboard.html" class="logo">Art<span>Tunisien</span></a>
+            <p>Espace Artisan</p>
+        </div>
+        <div class="artisan-info">
+            <img src="https://randomuser.me/api/portraits/men/45.jpg" alt="Avatar" class="artisan-avatar">
+            <h3>Mohamed Ben Ali</h3>
+            <p>Poterie artisanale</p>
+            <p style="font-size:0.7rem; margin-top:5px;"><i class="fas fa-map-marker-alt"></i> Nabeul, Tunisie</p>
+        </div>
+        <ul class="sidebar-nav">
+            <li class="nav-item"><a href="#" class="nav-link active" data-tab="dashboard"><i class="fas fa-tachometer-alt"></i> Tableau de bord</a></li>
+            <li class="nav-item"><a href="#" class="nav-link" data-tab="addOeuvre"><i class="fas fa-plus-circle"></i> Déposer une œuvre</a></li>
+            <li class="nav-item"><a href="#" class="nav-link" data-tab="mesOeuvres"><i class="fas fa-palette"></i> Mes œuvres</a></li>
+            <li class="nav-item"><a href="#" class="nav-link" data-tab="commandes"><i class="fas fa-shopping-cart"></i> Commandes reçues</a></li>
+            <li class="nav-item"><a href="#" class="nav-link" data-tab="profil"><i class="fas fa-user-edit"></i> Mon profil</a></li>
+            <li class="nav-item"><a href="../frontend/index.html" class="nav-link"><i class="fas fa-globe"></i> Voir le site</a></li>
+            <li class="nav-item"><a href="../backend/logout.php" class="nav-link" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></li>
+        </ul>
+    </aside>
+
+    <!-- Main content -->
+    <main class="artisan-main">
+        <div class="artisan-topbar">
+            <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+            <div class="page-title" id="pageTitle">Tableau de bord</div>
+            <div><i class="fas fa-bell" style="font-size: 1.2rem; color: var(--primary-color); cursor: pointer;"></i></div>
+        </div>
+        <div id="mainContent"></div>
+    </main>
+</div>
+
+<script>
+    let artisan = {
+        id: 1,
+        nom: "Mohamed Ben Ali",
+        email: "mohamed@artisan.tn",
+        telephone: "+216 98 123 456",
+        specialite: "Poterie",
+        adresse: "Rue de la Poterie, Nabeul",
+        description: "Maître artisan potier depuis 40 ans, spécialiste de la céramique traditionnelle tunisienne.",
+        avatar: "https://randomuser.me/api/portraits/men/45.jpg"
+    };
+
+    let oeuvres = [
+        { id: 1, titre: "Poterie de Nabeul", categorie: "Poterie", prix: 120, image: "https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?w=200", status: "published", date: "2025-04-01" },
+        { id: 2, titre: "Assiette décorative", categorie: "Poterie", prix: 45, image: "https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?w=200", status: "pending", date: "2025-04-10" },
+        { id: 3, titre: "Vase bleu de Nabeul", categorie: "Poterie", prix: 85, image: "https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?w=200", status: "published", date: "2025-04-05" }
+    ];
+
+    let commandesRecues = [
+        { id: 101, client: "Sophie Martin", oeuvre: "Poterie de Nabeul", quantite: 1, total: 120, date: "2025-04-12", statut: "delivered" },
+        { id: 102, client: "Jean Dupont", oeuvre: "Vase bleu de Nabeul", quantite: 2, total: 170, date: "2025-04-15", statut: "shipped" }
+    ];
+
+    function renderDashboard() {
+        const nbOeuvres = oeuvres.length;
+        const nbPublished = oeuvres.filter(o => o.status === 'published').length;
+        const nbCommandes = commandesRecues.length;
+        const revenus = commandesRecues.reduce((sum, c) => sum + c.total, 0);
+
+        const html = `
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-info"><h3>${nbOeuvres}</h3><p>Total œuvres</p></div><div class="stat-icon"><i class="fas fa-palette"></i></div></div>
+                <div class="stat-card"><div class="stat-info"><h3>${nbPublished}</h3><p>Publiées</p></div><div class="stat-icon"><i class="fas fa-check-circle"></i></div></div>
+                <div class="stat-card"><div class="stat-info"><h3>${nbCommandes}</h3><p>Commandes reçues</p></div><div class="stat-icon"><i class="fas fa-shopping-cart"></i></div></div>
+                <div class="stat-card"><div class="stat-info"><h3>${revenus}</h3><p>Revenus (DT)</p></div><div class="stat-icon"><i class="fas fa-taka"></i></div></div>
+            </div>
+            <div class="artisan-section">
+                <div class="section-header"><h2>Dernières commandes</h2><button class="btn-secondary" id="viewAllOrders">Voir toutes</button></div>
+                <div class="data-table">
+                    <table><thead><tr><th>Client</th><th>Œuvre</th><th>Quantité</th><th>Total (DT)</th><th>Statut</th></tr></thead>
+                    <tbody>${commandesRecues.slice(0,3).map(c => `
+                        <tr><td>${c.client}</td><td>${c.oeuvre}</td><td>${c.quantite}</td><td>${c.total}</td><td><span class="status-badge status-${c.statut}">${c.statut === 'delivered' ? 'Livrée' : 'Expédiée'}</span></td></tr>
+                    `).join('')}</tbody></table>
+                </div>
+            </div>
+            <div class="artisan-section">
+                <div class="section-header"><h2>Mes œuvres récentes</h2><button class="btn-secondary" id="viewAllWorks">Voir toutes</button></div>
+                <div class="data-table">
+                    <table><thead><tr><th>Titre</th><th>Prix (DT)</th><th>Statut</th><th>Date</th></tr></thead>
+                    <tbody>${oeuvres.slice(0,3).map(o => `
+                        <tr><td>${o.titre}</td><td>${o.prix}</td><td><span class="status-badge ${o.status === 'published' ? 'status-delivered' : 'status-pending'}">${o.status === 'published' ? 'Publiée' : 'En attente'}</span></td><td>${o.date}</td></tr>
+                    `).join('')}</tbody></table>
+                </div>
+            </div>
+        `;
+        document.getElementById('mainContent').innerHTML = html;
+        document.getElementById('viewAllOrders')?.addEventListener('click', () => setActiveTab('commandes'));
+        document.getElementById('viewAllWorks')?.addEventListener('click', () => setActiveTab('mesOeuvres'));
+    }
+
+    function renderAddOeuvre() {
+        const html = `
+            <div class="artisan-section">
+                <div class="section-header"><h2>Déposer une nouvelle œuvre</h2></div>
+                <div class="form-card">
+                    <form id="addOeuvreForm">
+                        <div class="form-group"><label>Titre *</label><input type="text" id="titre" required></div>
+                        <div class="form-group"><label>Catégorie</label><select id="categorie"><option>Poterie</option><option>Tapis</option><option>Mosaïque</option><option>Broderie</option></select></div>
+                        <div class="form-group"><label>Description</label><textarea id="description" rows="3" placeholder="Décrivez votre œuvre..."></textarea></div>
+                        <div class="form-group"><label>Prix (DT) *</label><input type="number" id="prix" step="0.01" required></div>
+                        <div class="form-group"><label>Image (URL)</label><input type="url" id="imageUrl" placeholder="https://..."></div>
+                        <div class="form-group"><button type="submit" class="btn-primary">Publier l'œuvre</button></div>
+                    </form>
+                </div>
+            </div>
+        `;
+        document.getElementById('mainContent').innerHTML = html;
+        const form = document.getElementById('addOeuvreForm');
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newOeuvre = {
+                id: oeuvres.length + 1,
+                titre: document.getElementById('titre').value,
+                categorie: document.getElementById('categorie').value,
+                prix: parseFloat(document.getElementById('prix').value),
+                image: document.getElementById('imageUrl').value || "https://via.placeholder.com/200",
+                status: "pending",
+                date: new Date().toISOString().slice(0,10)
+            };
+            oeuvres.push(newOeuvre);
+            alert("Œuvre déposée avec succès ! En attente de validation par l'administrateur.");
+            setActiveTab('mesOeuvres');
+        });
+    }
+
+    function renderMesOeuvres() {
+        const html = `
+            <div class="artisan-section">
+                <div class="section-header"><h2>Mes œuvres</h2><button class="btn-primary" id="addNewBtn">+ Nouvelle œuvre</button></div>
+                <div class="data-table">
+                    <table><thead><tr><th>Image</th><th>Titre</th><th>Catégorie</th><th>Prix (DT)</th><th>Statut</th><th>Actions</th></tr></thead>
+                    <tbody>${oeuvres.map(o => `
+                        <tr>
+                            <td><img src="${o.image}" style="width:50px; height:50px; object-fit:cover; border-radius:5px;"></td>
+                            <td>${o.titre}</td>
+                            <td>${o.categorie}</td>
+                            <td>${o.prix}</td>
+                            <td><span class="status-badge ${o.status === 'published' ? 'status-delivered' : 'status-pending'}">${o.status === 'published' ? 'Publiée' : 'En attente'}</span></td>
+                            <td class="action-buttons">
+                                <button class="action-btn edit" onclick="editOeuvre(${o.id})"><i class="fas fa-edit"></i></button>
+                                <button class="action-btn delete" onclick="deleteOeuvre(${o.id})"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    `).join('')}</tbody></table>
+                </div>
+            </div>
+        `;
+        document.getElementById('mainContent').innerHTML = html;
+        document.getElementById('addNewBtn')?.addEventListener('click', () => setActiveTab('addOeuvre'));
+    }
+
+    window.editOeuvre = (id) => {
+        alert(`Fonction d'édition pour l'œuvre ${id} (simulation)`);
+    };
+    window.deleteOeuvre = (id) => {
+        if (confirm("Supprimer cette œuvre ?")) {
+            oeuvres = oeuvres.filter(o => o.id !== id);
+            renderMesOeuvres();
+        }
+    };
+
+    function renderCommandes() {
+        const html = `
+            <div class="artisan-section">
+                <div class="section-header"><h2>Commandes reçues</h2></div>
+                <div class="data-table">
+                    <table><thead><tr><th>ID</th><th>Client</th><th>Œuvre</th><th>Quantité</th><th>Total (DT)</th><th>Date</th><th>Statut</th></tr></thead>
+                    <tbody>${commandesRecues.map(c => `
+                        <tr>
+                            <td>${c.id}</td><td>${c.client}</td><td>${c.oeuvre}</td><td>${c.quantite}</td><td>${c.total}</td><td>${c.date}</td>
+                            <td><span class="status-badge status-${c.statut}">${c.statut === 'delivered' ? 'Livrée' : 'Expédiée'}</span></td>
+                        </tr>
+                    `).join('')}</tbody></table>
+                </div>
+            </div>
+        `;
+        document.getElementById('mainContent').innerHTML = html;
+    }
+
+    function renderProfil() {
+        const html = `
+            <div class="artisan-section">
+                <div class="section-header"><h2>Mon profil professionnel</h2></div>
+                <div class="form-card">
+                    <form id="profilForm">
+                        <div class="form-group"><label>Nom complet</label><input type="text" id="nom" value="${artisan.nom}" required></div>
+                        <div class="form-group"><label>Email</label><input type="email" id="email" value="${artisan.email}" required></div>
+                        <div class="form-group"><label>Téléphone</label><input type="tel" id="tel" value="${artisan.telephone}"></div>
+                        <div class="form-group"><label>Spécialité</label><input type="text" id="specialite" value="${artisan.specialite}"></div>
+                        <div class="form-group"><label>Adresse</label><input type="text" id="adresse" value="${artisan.adresse}"></div>
+                        <div class="form-group"><label>Description / Biographie</label><textarea id="description" rows="4">${artisan.description}</textarea></div>
+                        <div class="form-group"><button type="submit" class="btn-primary">Mettre à jour</button></div>
+                    </form>
+                </div>
+            </div>
+        `;
+        document.getElementById('mainContent').innerHTML = html;
+        document.getElementById('profilForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            artisan.nom = document.getElementById('nom').value;
+            artisan.email = document.getElementById('email').value;
+            artisan.telephone = document.getElementById('tel').value;
+            artisan.specialite = document.getElementById('specialite').value;
+            artisan.adresse = document.getElementById('adresse').value;
+            artisan.description = document.getElementById('description').value;
+            alert("Profil mis à jour avec succès !");
+        });
+    }
+
+    const tabs = document.querySelectorAll('.nav-link');
+    function setActiveTab(tabId) {
+        tabs.forEach(link => link.classList.remove('active'));
+        const activeLink = document.querySelector(`.nav-link[data-tab="${tabId}"]`);
+        if (activeLink) activeLink.classList.add('active');
+        const titles = { dashboard: 'Tableau de bord', addOeuvre: 'Déposer une œuvre', mesOeuvres: 'Mes œuvres', commandes: 'Commandes reçues', profil: 'Mon profil' };
+        document.getElementById('pageTitle').innerText = titles[tabId] || 'Artisan';
+        switch(tabId) {
+            case 'dashboard': renderDashboard(); break;
+            case 'addOeuvre': renderAddOeuvre(); break;
+            case 'mesOeuvres': renderMesOeuvres(); break;
+            case 'commandes': renderCommandes(); break;
+            case 'profil': renderProfil(); break;
+            default: renderDashboard();
+        }
+        document.getElementById('sidebar').classList.remove('active');
+    }
+
+    tabs.forEach(link => {
+        const tab = link.getAttribute('data-tab');
+        if (tab) {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                setActiveTab(tab);
+            });
+        }
+    });
+
+    document.getElementById('menuToggle').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.toggle('active');
+    });    
+    setActiveTab('dashboard');
+</script>
+</body>
+</html>
